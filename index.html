@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Catch the Star!</title>
+
+    <style>
+        body {
+            text-align: center;
+            font-family: Arial;
+            background-color: lightblue;
+        }
+
+        #game {
+            width: 400px;
+            height: 400px;
+            background-color: white;
+            margin: auto;
+            position: relative;
+            overflow: hidden;
+            border: 3px solid black;
+        }
+
+        #player {
+            width: 100px;
+            height: 100px;
+            background-color: blue;
+            position: absolute;
+            bottom: 10px;
+            left: 175px;
+            border-radius: 10px;
+        }
+
+        #star {
+            font-size: 30px;
+            position: absolute;
+            top: 0;
+            left: 180px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Catch the Star!</h1>
+    <h2>Score: <span id="score">0</span></h2>
+
+    <p>Use the LEFT and RIGHT arrow keys!</p>
+
+    <div id="game">
+        <div id="star">⭐</div>
+        <div id="player"></div>
+    </div>
+
+    <p>Player Speed:</p>
+    <input type="range" id="speedSlider"
+        min="5" max="50" value="20">
+
+    <span id="speedText">20</span>
+
+    <script>
+        // Get the game objects
+        let player = document.getElementById("player");
+        let star = document.getElementById("star");
+        let scoreText = document.getElementById("score");
+
+        // Starting positions
+        let playerX = 175;
+        let starY = 0;
+        let starX = 180;
+        let starSpeed = 5;
+
+        // Starting score
+        let score = 0;
+
+        let playerSpeed = 20;
+        let speedSlider = document.getElementById("speedSlider");
+        let speedText = document.getElementById("speedText");
+
+        speedSlider.addEventListener("input", function() {
+            playerSpeed = parseInt(this.value);
+            speedText.textContent = playerSpeed;
+        });
+
+        // Move the player
+        document.addEventListener("keydown", function(event) {
+
+            if (event.key === "ArrowLeft" && playerX > 0) {
+                playerX = playerX - playerSpeed;
+            }
+
+            if (event.key === "ArrowRight" && playerX < 340) {
+                playerX = playerX + playerSpeed;
+            }
+
+            player.style.left = playerX + "px";
+        });
+
+        // Move the star every 20 milliseconds
+        setInterval(function() {
+
+            starY = starY + starSpeed+(score/10);
+
+            // Update star position
+            star.style.top = starY + "px";
+
+            // Check if the star reaches the player
+            if (
+                starY > 340 &&
+                starX > playerX - 50-(score/10) &&
+                starX < playerX + 50+(score/10)
+            ) {
+                score = score + 1;
+                scoreText.textContent = score;
+                document.getElementById("player").style.width = 100-(score * 2) + "px";
+                document.getElementById("player").style.height = 100-(score * 2) + "px";
+
+                if (document.getElementById("player").style.width <= "50px") {
+                    document.getElementById("player").style.backgroundColor = "red";
+                }
+
+                if (document.getElementById("player").style.width <= "20px") {
+                    document.getElementById("player").style.backgroundColor = "black";
+                }
+
+                if (document.getElementById("player").style.width <= "10px") {
+                    document.getElementById("player").style.backgroundColor = "white";
+                    document.getElementById("player").style.width = "10px";
+                    document.getElementById("player").style.height = "10px";
+                }
+
+                // Put the star back at the top
+                starY = 0;
+                starX = Math.floor(Math.random() * 370);
+                star.style.left = starX + "px";
+            }
+
+            // If the star falls off the screen
+            if (starY > 400) {
+                starY = 0;
+                starX = Math.floor(Math.random() * 370);
+                star.style.left = starX + "px";
+            }
+
+        }, 20);
+    </script>
+
+</body>
+</html>
+
